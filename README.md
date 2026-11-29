@@ -70,68 +70,78 @@ remember the short names.
 
 This project is available on Maven Central:
 
-    <dependency>
-        <groupId>com.techsenger.ansi4j</groupId>
-        <artifactId>ansi4j-core-api</artifactId>
-        <version>2.0.0</version>
-    </dependency>
-    <dependency>
-        <groupId>com.techsenger.ansi4j</groupId>
-        <artifactId>ansi4j-core-impl</artifactId>
-        <version>2.0.0</version>
-    </dependency>
+```xml
+ <dependency>
+     <groupId>com.techsenger.ansi4j</groupId>
+     <artifactId>ansi4j-core-api</artifactId>
+     <version>2.0.0</version>
+ </dependency>
+ <dependency>
+     <groupId>com.techsenger.ansi4j</groupId>
+     <artifactId>ansi4j-core-impl</artifactId>
+     <version>2.0.0</version>
+ </dependency>
+```
 
 ### Usage <a name="core-usage"></a>
 
 Step 0 - Creating `ParserFactory`
 
-    ParserFactory factory = new ParserFactory.Builder()
-            .environment(Environment._7_BIT)
-            //specify only the types you need
-            .functionTypes(
-                    ControlFunctionType.C0_SET,
-                    ControlFunctionType.C1_SET,
-                    ControlFunctionType.CONTROL_SEQUENCE,
-                    ControlFunctionType.INDEPENDENT_FUNCTION,
-                    ControlFunctionType.CONTROL_STRING)
-            .build();
+```java
+ParserFactory factory = new ParserFactory.Builder()
+         .environment(Environment._7_BIT)
+         //specify only the types you need
+         .functionTypes(
+                 ControlFunctionType.C0_SET,
+                 ControlFunctionType.C1_SET,
+                 ControlFunctionType.CONTROL_SEQUENCE,
+                 ControlFunctionType.INDEPENDENT_FUNCTION,
+                 ControlFunctionType.CONTROL_STRING)
+         .build();
+```
 
 Step 1A - Creating `StringParser`
 
-    //this is the text we are going to parse
-    String text = ...;
+```java
+//this is the text we are going to parse
+String text = ...;
 
-    //we need a parser
-    var parser = factory.createParser(text);
+//we need a parser
+var parser = factory.createParser(text);
+```
 
 Step 1B - Creating `StreamParser`
 
-    //this is the stream we are going to parse
-    InputStream stream = ...;
+```java
+//this is the stream we are going to parse
+InputStream stream = ...;
 
-    //we need a parser, one parser for one stream
-    try (var parser = factory.createParser(stream, StandardCharsets.UTF_8, 1024)) {
-        ...
-    } catch (IOException ex) {
-        ...
-    }
+//we need a parser, one parser for one stream
+try (var parser = factory.createParser(stream, StandardCharsets.UTF_8, 1024)) {
+    ...
+} catch (IOException ex) {
+    ...
+}
+```
 
 Step 2 - Parsing
 
-    //so, let's go
-    Fragment fragment = null;
-    while ((fragment = parser.parse()) != null) {
-        if (fragment.getType() == FragmentType.TEXT) {
-            TextFragment textFragment = (TextFragment) fragment;
+```
+//so, let's go
+Fragment fragment = null;
+while ((fragment = parser.parse()) != null) {
+    if (fragment.getType() == FragmentType.TEXT) {
+        TextFragment textFragment = (TextFragment) fragment;
+        ...
+    } else if (fragment.getType() == FragmentType.FUNCTION) {
+        FunctionFragment functionFragment = (FunctionFragment) fragment;
+        //or functionFragment.getFunction() == ControlSequenceFunctionAlias.SELECT_GRAPHIC_RENDITION
+        if (functionFragment.getFunction() == ControlSequenceFunction.SGR) {
             ...
-        } else if (fragment.getType() == FragmentType.FUNCTION) {
-            FunctionFragment functionFragment = (FunctionFragment) fragment;
-            //or functionFragment.getFunction() == ControlSequenceFunctionAlias.SELECT_GRAPHIC_RENDITION
-            if (functionFragment.getFunction() == ControlSequenceFunction.SGR) {
-                ...
-            }
         }
     }
+}
+```
 
 ### Thread-safety <a name="core-thread"></a>
 
@@ -169,8 +179,10 @@ The demo application also allows you to see which styles are generated for each 
 
 To run the demo application, execute the following commands in the project root:
 
-    cd ansi4j-css-demo
-    mvn javafx:run
+```terminal
+cd ansi4j-css-demo
+mvn javafx:run
+```
 
 ### Base components <a name="css-base"></a>
 
@@ -190,10 +202,12 @@ Each attribute in the registry has a default value. Therefore, initially, you ne
 your settings. For example, if the default is italicized text with a red color, you should set the default values for
 the `italic` and `fgColor` attributes:
 
-    TextAttributeGroupConfig.Builder()
-            .defaultItalic(true)
-            .defaultFgColor(new Color(0xff0000))
-            ...
+```java
+TextAttributeGroupConfig.Builder()
+        .defaultItalic(true)
+        .defaultFgColor(new Color(0xff0000))
+        ...
+```
 
 When text parsing begins, each SGR function is passed to the `StyleProcessor`. Based on the arguments of this function,
 the attribute values are updated. Then, the generator identifies the attributes whose values differ from the default
@@ -213,46 +227,50 @@ is resolved.
 
 This project is available on Maven Central:
 
-    <dependency>
-        <groupId>com.techsenger.ansi4j</groupId>
-        <artifactId>ansi4j-css-api</artifactId>
-        <version>2.0.0</version>
-    </dependency>
-    <dependency>
-        <groupId>com.techsenger.ansi4j</groupId>
-        <artifactId>ansi4j-css-impl</artifactId>
-        <version>2.0.0</version>
-    </dependency>
+```xml
+<dependency>
+    <groupId>com.techsenger.ansi4j</groupId>
+    <artifactId>ansi4j-css-api</artifactId>
+    <version>2.0.0</version>
+</dependency>
+<dependency>
+    <groupId>com.techsenger.ansi4j</groupId>
+    <artifactId>ansi4j-css-impl</artifactId>
+    <version>2.0.0</version>
+</dependency>
+```
 
 ### Usage <a name="css-usage"></a>
 
-    //First of all we create the configuration for text group.
-    var palette = new XtermPalette256();
-    TextAttributeGroupConfig groupConfig = new TextAttributeGroupConfig.Builder()
-            .fontFamilies(List.of("monospace", "Arial"))
-            .extraColorsEnabled(true)
-            .palette16(palette256)
-            .palette256(palette256)
-            .build();
+```java
+//First of all we create the configuration for text group.
+var palette = new XtermPalette256();
+TextAttributeGroupConfig groupConfig = new TextAttributeGroupConfig.Builder()
+        .fontFamilies(List.of("monospace", "Arial"))
+        .extraColorsEnabled(true)
+        .palette16(palette256)
+        .palette256(palette256)
+        .build();
 
-    //Now we create a style processor.
-    var processor = new StyleProcessor.Builder()
-                .configs(groupConfig)
-                .generators(new WebViewStyleGenerator())
-                .build();
-    ...
-    //To generate CSS declarations we need to process function fragments. Currently only SGR functions are supported
-    Fragment fragment = ... ;
-    if (fragment.getType() == FragmentType.FUNCTION) {
-        FunctionFragment functionFragment = (FunctionFragment) fragment;
-        if (functionFragment.getFunction() == ControlSequenceFunction.SGR) {
-            var result = processor.process(functionFragment);
-            if (!result.getStyleDeclarations().isEmpty()) {
-                var style = String.join(";", result.getStyleDeclarations());
-                ...
-            }
+//Now we create a style processor.
+var processor = new StyleProcessor.Builder()
+            .configs(groupConfig)
+            .generators(new WebViewStyleGenerator())
+            .build();
+...
+//To generate CSS declarations we need to process function fragments. Currently only SGR functions are supported
+Fragment fragment = ... ;
+if (fragment.getType() == FragmentType.FUNCTION) {
+    FunctionFragment functionFragment = (FunctionFragment) fragment;
+    if (functionFragment.getFunction() == ControlSequenceFunction.SGR) {
+        var result = processor.process(functionFragment);
+        if (!result.getStyleDeclarations().isEmpty()) {
+            var style = String.join(";", result.getStyleDeclarations());
+            ...
         }
     }
+}
+```
 
 ### Thread-safety <a name="css-thread"></a>
 
